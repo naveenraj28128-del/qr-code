@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>QR Craft | Simple QR Code Generator with Download</title>
+    <!-- 
+        ============================================================
+        QR CODE GENERATOR - FINAL VERSION
+        ============================================================
+        
+        FEATURES:
+        ✅ Generate QR codes from text/URL
+        ✅ Download QR code as PNG image instantly
+        ✅ Clear button to remove QR code
+        ✅ Modern, responsive card UI
+        ✅ Toast notifications for feedback
+        ✅ Works on mobile & desktop
+        
+        LIBRARY: QRCode.js (qrcodejs2) - MIT License
+    -->
+    
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js"></script>
+    
+    <!-- Font Awesome 6 for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* ---------- RESET & GLOBAL STYLES ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* Modern Card Container */
+        .qr-card {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 2rem 2rem 2.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .qr-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 35px 55px -15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Header Section */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1a2a4f, #2c3e66);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1 i {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            font-size: 2rem;
+        }
+
+        .sub {
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 0.6rem;
+        }
+
+        /* Input Field */
+        .input-group {
+            margin-bottom: 1.8rem;
+        }
+
+        label {
+            font-weight: 600;
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            font-size: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 1.2rem;
+            background: #ffffff;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            color: #2c3e50;
+            outline: none;
+        }
+
+        .text-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+
+        .text-input::placeholder {
+            color: #adb5bd;
+        }
+
+        /* Button Group */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin: 1.8rem 0 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.9rem 0;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3a5f, #2c3e66);
+            color: white;
+            box-shadow: 0 4px 12px rgba(30, 58, 95, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(30, 58, 95, 0.35);
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        /* QR Display Area */
+        .qr-display {
+            background: linear-gradient(135deg, #f8f9fa, #ffffff);
+            border-radius: 1.5rem;
+            padding: 1.8rem;
+            text-align: center;
+            border: 1px solid #e9ecef;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-placeholder {
+            color: #adb5bd;
+            font-size: 0.95rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .qr-placeholder i {
+            font-size: 3.5rem;
+            opacity: 0.4;
+        }
+
+        #qrcode-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        #qrcode-container img, 
+        #qrcode-container canvas {
+            max-width: 100%;
+            height: auto;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-note {
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #8ba0bc;
+        }
+
+        /* Toast Notification */
+        .toast-message {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c3e50;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 1100;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.3s ease;
+            white-space: nowrap;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 550px) {
+            .qr-card {
+                padding: 1.5rem;
+            }
+            .header h1 {
+                font-size: 1.6rem;
+            }
+            .button-group {
+                gap: 0.7rem;
+            }
+            .btn {
+                padding: 0.7rem 0;
+                font-size: 0.85rem;
+            }
+            .toast-message {
+                white-space: normal;
+                text-align: center;
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="qr-card">
+    <div class="header">
+        <h1>
+            <i class="fas fa-qrcode"></i> 
+            QR Code Generator
+        </h1>
+        <div class="sub">Generate & download your QR code instantly</div>
+    </div>
+
+    <div class="input-group">
+        <label><i class="fas fa-pencil-alt"></i> Enter text or URL</label>
+        <input type="text" id="qr-input" class="text-input" 
+               placeholder="https://example.com / your text here..." 
+               autocomplete="off">
+    </div>
+
+    <div class="button-group">
+        <button id="generate-btn" class="btn btn-primary">
+            <i class="fas fa-magic"></i> Generate
+        </button>
+        <button id="download-btn" class="btn btn-download">
+            <i class="fas fa-download"></i> Download QR
+        </button>
+        <button id="clear-btn" class="btn btn-secondary">
+            <i class="fas fa-trash-alt"></i> Clear
+        </button>
+    </div>
+
+    <div class="qr-display">
+        <div id="qrcode-container">
+            <div class="qr-placeholder">
+                <i class="fas fa-qrcode"></i>
+                <span>Your QR code will appear here</span>
+            </div>
+        </div>
+        <div class="info-note">
+            <i class="fas fa-info-circle"></i> Enter text/URL → Generate → Download PNG
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * ============================================================
+     * QR CODE GENERATOR WITH DOWNLOAD BUTTON - COMPLETE
+     * ============================================================
+     * 
+     * This script handles:
+     * 1. QR code generation using QRCode.js library
+     * 2. Capturing the generated QR as PNG
+     * 3. Download functionality with automatic file naming
+     * 4. Clear functionality to reset the UI
+     * 5. Toast notifications for user feedback
+     */
+    
+    // Wait for DOM to be fully loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        // ========== DOM ELEMENT REFERENCES ==========
+        const inputField = document.getElementById('qr-input');
+        const generateBtn = document.getElementById('generate-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const downloadBtn = document.getElementById('download-btn');
+        const qrContainer = document.getElementById('qrcode-container');
+        
+        // ========== STATE VARIABLES ==========
+        let currentQR = null;           // Stores QRCode instance
+        let currentQRText = "";         // Stores the text used for QR
+        let qrImageDataURL = null;      // Stores the PNG data URL
+        
+        // ========== HELPER FUNCTIONS ==========
+        
+        /**
+         * Display a temporary toast notification
+         * @param {string} message - Message to display
+         * @param {boolean} isError - Whether this is an error message
+         */
+        function showToast(message, isError = false) {
+            // Remove any existing toast
+            const existingToast = document.querySelector('.toast-message');
+            if (existingToast) existingToast.remove();
+            
+            // Create new toast element
+            const toast = document.createElement('div');
+            toast.className = 'toast-message';
+            toast.textContent = message;
+            if (isError) {
+                toast.style.background = "#dc2626";
+            }
+            document.body.appendChild(toast);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        /**
+         * Clear the QR code container completely
+         */
+        function destroyCurrentQR() {
+            if (currentQR) {
+                // Remove all children from container
+                while (qrContainer.firstChild) {
+                    qrContainer.removeChild(qrContainer.firstChild);
+                }
+                currentQR = null;
+                qrImageDataURL = null;
+                currentQRText = "";
+            } else {
+                // Still clear any existing content
+                while (qrContainer.firstChild) {
+                    qrContainer.removeChild(qrContainer.firstChild);
+                }
+            }
+        }
+        
+        /**
+         * Show placeholder message when no QR code exists
+         */
+        function showPlaceholder() {
+            destroyCurrentQR();
+            const placeholderDiv = document.createElement('div');
+            placeholderDiv.className = 'qr-placeholder';
+            placeholderDiv.innerHTML = `
+                <i class="fas fa-qrcode"></i>
+                <span>Your QR code will appear here</span>
+            `;
+            qrContainer.appendChild(placeholderDiv);
+        }
+        
+        /**
+         * Capture the QR code as a PNG data URL
+         * Works for both canvas and img elements generated by QRCode.js
+         * @returns {string|null} Data URL or null if failed
+         */
+        function captureQRImage() {
+            // Find the QR element (could be canvas or img)
+            const qrElement = qrContainer.querySelector('canvas') || qrContainer.querySelector('img');
+            if (!qrElement) return null;
+            
+            if (qrElement.tagName === 'CANVAS') {
+                // Direct capture from canvas
+                qrImageDataURL = qrElement.toDataURL('image/png');
+                return qrImageDataURL;
+            } 
+            else if (qrElement.tagName === 'IMG') {
+                try {
+                    // Convert img to canvas first (for cross-origin safety)
+                    const canvas = document.createElement('canvas');
+                    canvas.width = qrElement.width;
+                    canvas.height = qrElement.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(qrElement, 0, 0, qrElement.width, qrElement.height);
+                    qrImageDataURL = canvas.toDataURL('image/png');
+                    return qrImageDataURL;
+                } catch(e) {
+                    console.error("Image capture error:", e);
+                    return null;
+                }
+            }
+            return null;
+        }
+        
+        /**
+         * Download the QR code as a PNG file
+         * This is the main function called when Download button is clicked
+         */
+        function downloadQRCode() {
+            // Validate that a QR code exists
+            if (!currentQR) {
+                showToast("⚠️ Please generate a QR code first!", true);
+                return;
+            }
+            
+            // Try to capture if not already captured
+            if (!qrImageDataURL) {
+                captureQRImage();
+            }
+            
+            // If still no data URL, try again after a short delay
+            if (!qrImageDataURL) {
+                setTimeout(() => {
+                    captureQRImage();
+                    if (qrImageDataURL) {
+                        performDownload();
+                    } else {
+                        showToast("❌ Failed to capture QR image. Please regenerate.", true);
+                    }
+                }, 100);
+                return;
+            }
+            
+            performDownload();
+        }
+        
+        /**
+         * Execute the actual file download
+         */
+        function performDownload() {
+            if (qrImageDataURL) {
+                // Create temporary anchor element
+                const link = document.createElement('a');
+                // Generate unique filename with timestamp
+                const timestamp = new Date().getTime();
+                const filename = `qrcode_${timestamp}.png`;
+                link.download = filename;
+                link.href = qrImageDataURL;
+                // Trigger download programmatically
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast("✅ QR code downloaded successfully!");
+            } else {
+                showToast("❌ No QR image available. Please generate again.", true);
+            }
+        }
+        
+        /**
+         * Generate QR code from user input
+         * @param {string} textToEncode - Text or URL to encode
+         * @returns {boolean} Success status
+         */
+        function generateQRCode(textToEncode) {
+            // Validate input
+            if (!textToEncode || textToEncode.trim() === '') {
+                destroyCurrentQR();
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'qr-placeholder';
+                errorDiv.style.color = '#dc2626';
+                errorDiv.innerHTML = `
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Please enter text or URL to generate QR</span>
+                `;
+                qrContainer.appendChild(errorDiv);
+                showToast("Please enter some text or URL", true);
+                return false;
+            }
+            
+            // Clear existing content
+            destroyCurrentQR();
+            
+            try {
+                // Create new QR code using QRCode.js library
+                currentQR = new QRCode(qrContainer, {
+                    text: textToEncode,
+                    width: 240,           // Size in pixels
+                    height: 240,
+                    colorDark: "#1e293b", // Dark module color
+                    colorLight: "#ffffff", // Light module color
+                    correctLevel: QRCode.CorrectLevel.H  // High error correction
+                });
+                currentQRText = textToEncode;
+                
+                // Capture the image after render (with delay for DOM update)
+                setTimeout(() => {
+                    captureQRImage();
+                    // Retry if needed
+                    if (!qrImageDataURL) {
+                        setTimeout(() => { captureQRImage(); }, 150);
+                    }
+                }, 100);
+                
+                showToast("✅ QR Code generated successfully!");
+                return true;
+            } catch (error) {
+                console.error("QR Generation error:", error);
+                destroyCurrentQR();
+                const errDiv = document.createElement('div');
+                errDiv.className = 'qr-placeholder';
+                errDiv.style.color = '#dc2626';
+                errDiv.innerHTML = `
+                    <i class="fas fa-code-branch"></i>
+                    <span>Failed to generate QR. Try different text.</span>
+                `;
+                qrContainer.appendChild(errDiv);
+                showToast("Failed to generate QR code", true);
+                return false;
+            }
+        }
+        
+        /**
+         * Clear QR code and reset input field
+         */
+        function onClear() {
+            showPlaceholder();
+            inputField.value = '';
+            currentQRText = "";
+            qrImageDataURL = null;
+            currentQR = null;
+            showToast("Cleared! Ready for new QR code.");
+        }
+        
+        /**
+         * Handle generate button click
+         */
+        function onGenerate() {
+            const rawText = inputField.value;
+            if (!rawText.trim()) {
+                destroyCurrentQR();
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'qr-placeholder';
+                emptyMsg.style.color = '#f59e0b';
+                emptyMsg.innerHTML = `
+                    <i class="fas fa-edit"></i>
+                    <span>Please enter text or URL ✨</span>
+                `;
+                qrContainer.appendChild(emptyMsg);
+                inputField.focus();
+                return;
+            }
+            generateQRCode(rawText.trim());
+        }
+        
+        /**
+         * Handle Enter key press in input field
+         */
+        function onInputKeyPress(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                onGenerate();
+            }
+        }
+        
+        // ========== EVENT LISTENER SETUP ==========
+        
+        // Generate button click
+        generateBtn.addEventListener('click', onGenerate);
+        
+        // Download button click - saves QR as PNG
+        downloadBtn.addEventListener('click', downloadQRCode);
+        
+        // Clear button click
+        clearBtn.addEventListener('click', onClear);
+        
+        // Enter key support in input field
+        inputField.addEventListener('keypress', onInputKeyPress);
+        
+        // Initialize with placeholder
+        showPlaceholder();
+    });
+</script>
+
+<!-- 
+    ============================================================
+    COMPLETE DOCUMENTATION
+    ============================================================
+    
+    HOW TO USE:
+    1. Save this code as an .html file (e.g., qr-generator.html)
+    2. Open the file in any modern web browser
+    3. Enter any text or URL in the input field
+    4. Click "Generate" to create the QR code
+    5. Click "Download QR" to save the QR code as a PNG image
+    6. Click "Clear" to remove the QR code and start over
+    
+    FILE STRUCTURE (if separating files):
+    ├── index.html          (main HTML file)
+    ├── style.css           (CSS styles from <style> tag)
+    ├── script.js           (JavaScript from <script> tag)
+    └── (QRCode library loaded from CDN)
+    
+    LIBRARY INFORMATION:
+    - Name: QRCode.js (qrcodejs2)
+    - Version: 0.0.2
+    - License: MIT
+    - CDN: https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js
+    
+    TECHNICAL DETAILS:
+    - QR Code size: 240x240 pixels
+    - Error correction: High (H level)
+    - Download filename format: qrcode_[timestamp].png
+    - Supported input: Any text, URL, or alphanumeric data
+    
+    BROWSER SUPPORT:
+    - Chrome/Edge (latest)
+    - Firefox (latest)
+    - Safari (latest)
+    - Mobile browsers (iOS/Android)
+    
+    This is a complete, self-contained, ready-to-use QR Code Generator.
+-->
+</body>
+</html>
